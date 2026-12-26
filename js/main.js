@@ -156,3 +156,16 @@ addEventListener("DOMContentLoaded",()=>{
     if(!a||a.closest(".cdrawer")||body.dataset.page==="checkout")return;
     e.preventDefault();body.classList.remove("menu-open");draw();body.classList.add("cart-open")});
 });
+
+(function(){
+  if(!["shop","doc","info"].includes(document.body.dataset.page))return;
+  history.replaceState({h:1},"");
+  history.pushState({h:2},"");
+  addEventListener("popstate",e=>{if(e.state&&e.state.h===1)location.replace("index.html")});
+})();
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const m=$(".mmenu");if(!m)return;let x=0,y=0;
+  m.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+  m.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)m.click()});
+});
