@@ -163,5 +163,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   m.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)m.click()});
 });
 
-
+// back button fix 
+(function(){
+  const S={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+  const file=p=>p.split("/").pop()||"index.html";
+  const INNER=["shop.html","about.html","contact.html","privacy.html","refund.html","info.html"];
+  const here=file(location.pathname);
+  let i=history.state&&typeof history.state.i==="number"?history.state.i:null;
+  if(i===null){
+    const prev=S.get("cur"),rep=S.get("rep");
+    i=(here==="index.html"||prev===null)?0:(rep?+prev:+prev+1);
+    history.replaceState(Object.assign({},history.state||{},{i}),"");
+  }
+  S.del("rep");S.set("cur",i);
+  addEventListener("pageshow",()=>S.set("cur",i));
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("a[href]");
+    if(!a||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+    const u=new URL(a.href,location.href);
+    if(u.origin!==location.origin||(u.pathname===location.pathname&&u.hash))return;
+    const f=file(u.pathname);
+    if(f==="index.html"&&here!=="index.html"&&i>0){e.preventDefault();history.go(-i);return}
+    if(INNER.includes(f)&&INNER.includes(here)&&f!==here){e.preventDefault();S.set("rep","1");location.replace(a.href)}
+  });
+})();
 
