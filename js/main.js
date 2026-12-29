@@ -171,12 +171,17 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 
 (function(){
-  if(!["shop","doc","info"].includes(document.body.dataset.page))return;
-  const arm=()=>{
-    if(history.state&&history.state.guard)return;
-    history.replaceState({base:1},"");
-    history.pushState({guard:1},"");
-  };
-  ["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,arm,{once:true,passive:true}));
-  addEventListener("popstate",()=>{if(history.state&&history.state.base)location.replace("index.html")});
+  const pg=document.body.dataset.page;
+  if(pg==="home")document.addEventListener("click",()=>{try{sessionStorage.setItem("fromHome","1")}catch(e){}});
+  if(!["shop","doc","info"].includes(pg))return;
+  const INNER=["shop.html","about.html","contact.html","privacy.html","refund.html","info.html"];
+  document.addEventListener("click",e=>{
+    const a=e.target.closest("a[href]");
+    if(!a||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
+    const f=u.pathname.split("/").pop()||"index.html";
+    if(f==="index.html"){let ok=false;try{ok=sessionStorage.getItem("fromHome")==="1"}catch(x){}if(ok){e.preventDefault();history.back()}return}
+    if(INNER.includes(f)){e.preventDefault();location.replace(a.href)}
+  });
 })();
+
