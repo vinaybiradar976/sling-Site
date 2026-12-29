@@ -10,7 +10,7 @@ $("#pdp").innerHTML=`
 <div class="pay"><span>UPI</span><span>Cards</span><span>Netbanking</span><span>Wallets</span></div>
 <div class="ben"><div><b>Free shipping</b>above ₹2,999</div><div><b>Secure checkout</b>via Razorpay</div><div><b>Returns</b>see our policy</div></div></div></section>
 <section class="glass"><div class="wrap"><div class="gp"><h2>Move fast, hands-free.</h2><p>A contoured strap lets you wear the ${p.name} across your chest or at your waist, so your phone, keys and wallet stay close and out of the way.</p></div></div></section>
-<section><div class="wrap"><h2>What commuters say</h2><div class="rv"><div><i>SAMPLE</i><p>Sits flat against my body, even on a packed train.</p><small class="lead">Sample customer</small></div><div><i>SAMPLE</i><p>I stopped carrying a backpack for daily errands.</p><small class="lead">Sample customer</small></div><div><i>SAMPLE</i><p>Easy to reach everything with one hand.</p><small class="lead">Sample customer</small></div></div>${sample}</div></section>
+<section id="rvs"><div class="wrap"></div></section>
 <section><div class="wrap"><h2 style="text-align:center">Inside the ${p.name}</h2><div class="hs">${bagSVG(p.color)}${HS.map((h,i)=>`<button data-h="${i}" style="left:${h[0]};top:${h[1]}" aria-label="${h[2]}"></button>`).join("")}</div><div class="hbox" id="hb"><p class="lead" style="margin:auto">Tap a dot to explore.</p></div></div></section>
 <section class="tex"><div class="wrap"><h2>Built for daily wear.</h2><p class="lead">${S.Material} fabric, ${S.Water.toLowerCase()}, made to handle crowded commutes.</p><ul><li class="chip">${S.Material}</li><li class="chip">${S.Water}</li><li class="chip">${S.Weight}</li></ul></div></section>
 <section><div class="wrap"><h2>Made for every part of your commute.</h2><div class="uc"><div><b>Metro rush</b><span>Stays tight to your body in a crowd.</span></div><div><b>Café stop</b><span>Slide it round and reach in with one hand.</span></div><div><b>Weekend walk</b><span>Carry the essentials, nothing extra.</span></div><div><b>Travel day</b><span>Passport and phone, always within reach.</span></div></div></div></section>
@@ -33,3 +33,25 @@ new IntersectionObserver(es=>$("#st").classList.toggle("on",!es[0].isIntersectin
   const set=()=>{const k=Math.round(g.scrollLeft/g.clientWidth);[...d.children].forEach((e,i)=>e.classList.toggle("on",i===k))};
   g.addEventListener("scroll",()=>requestAnimationFrame(set),{passive:true});set();
 })();
+
+
+(function(){
+  const root=$("#rvs .wrap");if(!root)return;
+  /* EDIT: replace these with real reviews. Add c:"City" and d:"13/12/2026" if you have them. Remove sample:1 on real ones. */
+  const R=[
+    {n:"Sample customer",r:5,t:"Sits flat against my body, even on a packed train.",sample:1},
+    {n:"Sample customer",r:5,t:"I stopped carrying a backpack for daily errands.",sample:1},
+    {n:"Sample customer",r:4,t:"Easy to reach everything with one hand.",sample:1}
+  ];
+  const st=n=>"★".repeat(n)+"☆".repeat(5-n);let mode="new";
+  const draw=()=>{
+    const n=R.length,avg=n?(R.reduce((a,x)=>a+x.r,0)/n).toFixed(1):"0.0",list=[...R];
+    if(mode==="hi")list.sort((a,b)=>b.r-a.r);if(mode==="lo")list.sort((a,b)=>a.r-b.r);
+    root.innerHTML=`<div class="rvh"><h2>Reviews</h2><select id="rvs2" aria-label="Sort reviews"><option value="new">Most recent</option><option value="hi">Highest rated</option><option value="lo">Lowest rated</option></select></div>
+    <div class="rvg"><div class="rsum"><div class="big"><span class="stars">★</span><b>${avg}</b><small>${n} review${n===1?"":"s"}</small></div><a class="btn" href="contact.html">Write a Review</a>${[5,4,3,2,1].map(s=>{const c=R.filter(x=>x.r===s).length;return `<div class="bar"><span>${s} <i class="stars">★</i></span><em><u style="width:${n?c/n*100:0}%"></u></em><span>${c}</span></div>`}).join("")}</div>
+    <div class="rlist">${list.length?list.map(x=>`<article><div class="stars">${st(x.r)}</div><h4>${x.n}${x.sample?' <i class="smp">SAMPLE</i>':""}</h4>${x.c||x.d?`<p class="meta">${[x.c,x.d].filter(Boolean).join(" · ")}</p>`:""}<p>${x.t}</p></article>`).join(""):'<p class="lead">No reviews yet.</p>'}</div></div>${R.some(x=>x.sample)?'<p class="note">Sample reviews. Replace with real customer feedback before launch.</p>':""}`;
+    $("#rvs2").value=mode;$("#rvs2").onchange=e=>{mode=e.target.value;draw()};
+  };
+  draw();
+})();
+

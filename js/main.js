@@ -169,3 +169,4 @@ document.addEventListener("DOMContentLoaded",()=>{
   m.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
   m.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)m.click()});
 });
+
