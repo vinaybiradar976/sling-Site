@@ -35,9 +35,3 @@ if(a==="rm"){cp=null;msg="";render()}
 if(a==="next3"){ferr=check();ferr?render():go(3)}
 if(a==="pay")pay()})});
 
-(function(){
-  if(new URLSearchParams(location.search).get("paid"))return;
-  history.replaceState({co:1},"");
-  history.pushState({co:2},"");
-  addEventListener("popstate",()=>{location.replace("index.html")});
-})();

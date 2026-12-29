@@ -157,31 +157,11 @@ addEventListener("DOMContentLoaded",()=>{
     e.preventDefault();body.classList.remove("menu-open");draw();body.classList.add("cart-open")});
 });
 
-(function(){
-  if(!["shop","doc","info"].includes(document.body.dataset.page))return;
-  history.replaceState({h:1},"");
-  history.pushState({h:2},"");
-  addEventListener("popstate",e=>{if(e.state&&e.state.h===1)location.replace("index.html")});
-})();
-
 document.addEventListener("DOMContentLoaded",()=>{
   const m=$(".mmenu");if(!m)return;let x=0,y=0;
   m.addEventListener("touchstart",e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
   m.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)m.click()});
 });
 
-(function(){
-  const pg=document.body.dataset.page;
-  if(pg==="home")document.addEventListener("click",()=>{try{sessionStorage.setItem("fromHome","1")}catch(e){}});
-  if(!["shop","doc","info"].includes(pg))return;
-  const INNER=["shop.html","about.html","contact.html","privacy.html","refund.html","info.html"];
-  document.addEventListener("click",e=>{
-    const a=e.target.closest("a[href]");
-    if(!a||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey)return;
-    const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
-    const f=u.pathname.split("/").pop()||"index.html";
-    if(f==="index.html"){let ok=false;try{ok=sessionStorage.getItem("fromHome")==="1"}catch(x){}if(ok){e.preventDefault();history.back()}return}
-    if(INNER.includes(f)){e.preventDefault();location.replace(a.href)}
-  });
-})();
+
 
