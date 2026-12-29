@@ -55,3 +55,12 @@ new IntersectionObserver(es=>$("#st").classList.toggle("on",!es[0].isIntersectin
   draw();
 })();
 
+(function(){
+  const cur=(P(new URLSearchParams(location.search).get("id"))||PRODUCTS[0]).id;
+  const others=PRODUCTS.filter(x=>x.id!==cur);
+  const anchor=$("#hb")&&$("#hb").closest("section");
+  if(!anchor||!others.length)return;
+  const s=document.createElement("section");s.className="also";
+  s.innerHTML=`<div class="wrap"><h2>You might also like</h2><div class="alsog">${others.map(card).join("")}</div></div>`;
+  anchor.after(s);
+})();
