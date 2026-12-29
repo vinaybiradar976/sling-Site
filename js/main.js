@@ -170,3 +170,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   m.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)m.click()});
 });
 
+(function(){
+  if(!["shop","doc","info"].includes(document.body.dataset.page))return;
+  const arm=()=>{
+    if(history.state&&history.state.guard)return;
+    history.replaceState({base:1},"");
+    history.pushState({guard:1},"");
+  };
+  ["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,arm,{once:true,passive:true}));
+  addEventListener("popstate",()=>{if(history.state&&history.state.base)location.replace("index.html")});
+})();
