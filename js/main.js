@@ -188,3 +188,83 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
 })();
 
+(function(){
+  const l=$('body[data-page="home"] #list');if(!l)return;
+  let down=false,moved=false,sx=0,sl=0;
+  l.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=l.scrollLeft;l.classList.add("drag")});
+  addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;l.scrollLeft=sl-dx});
+  addEventListener("pointerup",()=>{down=false;l.classList.remove("drag")});
+  l.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+  l.addEventListener("dragstart",e=>e.preventDefault());
+})();
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const old=$('body[data-page="home"] #list');if(!old)return;
+  const st=document.createElement("style");
+  st.textContent=`
+.ls{position:relative;width:100vw;margin:30px 0 0 calc(50% - 50vw)}
+.ls-t{list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ls-t::-webkit-scrollbar{display:none}
+.ls-t.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.ls-s{flex:0 0 100%;scroll-snap-align:start;list-style:none}
+.ls-s a{display:block;position:relative;height:min(86vh,780px);min-height:520px;background:radial-gradient(circle at 50% 45%,#4a3118,#1d1913 62%,#14110d);overflow:hidden}
+.ls-a{position:absolute;inset:0;display:grid;place-items:center;padding:6% 0 18%}
+.ls-a svg,.ls-a img{height:100%;width:auto;max-width:56%;object-fit:contain;filter:drop-shadow(0 40px 50px #000a)}
+.ls-n{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:#f0e8d8}
+.ls-n h3{font:800 clamp(26px,3.4vw,52px) Unbounded,sans-serif}
+.ls-n span{display:block;margin-top:10px;font:800 13px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ff9d1c}
+.ls-d{display:flex;justify-content:center;gap:8px;padding:18px 0 4px}
+.ls-d i{width:8px;height:8px;border-radius:9px;background:#352e24;transition:width .3s,background .3s;cursor:pointer}
+.ls-d i.on{width:30px;background:#ff9d1c}
+@media(max-width:950px){
+.ls{width:100%;margin-left:0}
+.ls-t{display:block;position:relative;overflow:visible;height:min(520px,128vw);perspective:1000px;touch-action:pan-y}
+.ls-s{position:absolute;top:0;left:50%;width:74%;height:100%;margin-left:-37%;transition:transform .6s,opacity .6s}
+.ls-s a{height:100%;min-height:0;border-radius:22px;border:1px solid #352e24}
+.ls-a{padding:8% 0 24%}.ls-a svg,.ls-a img{max-width:80%}
+.ls-n{bottom:6%}.ls-n h3{font-size:18px}
+.ls-d{display:none}}`;
+  document.head.appendChild(st);
+  const ls=document.createElement("div");ls.className="ls";
+  ls.innerHTML=`<ul class="ls-t">${PRODUCTS.map(p=>`<li class="ls-s"><a href="product.html?id=${p.id}"><div class="ls-a">${art(p)}</div><div class="ls-n"><h3>${p.name}</h3><span>Shop now</span></div></a></li>`).join("")}</ul><div class="ls-d">${PRODUCTS.map(()=>"<i></i>").join("")}</div>`;
+  old.replaceWith(ls);
+  const t=$(".ls-t",ls),s=$$(".ls-s",ls),d=$$(".ls-d i",ls),n=s.length,mq=matchMedia("(max-width:950px)");
+  let idx=0,down=false,sx=0,sl=0,moved=false,timer;
+  const stack=()=>s.forEach((e,i)=>{let o=i-idx;if(o>n/2)o-=n;if(o<=-n/2)o+=n;const a=Math.abs(o);
+    e.style.transform=`translate3d(${o*54}%,0,${-110*a}px) scale(${1-.1*a})`;e.style.opacity=a>2?0:1;e.style.zIndex=10-a});
+  const flat=()=>s.forEach(e=>{e.style.transform=e.style.opacity=e.style.zIndex=""});
+  const dots=()=>d.forEach((x,i)=>x.classList.toggle("on",i===idx));
+  const go=i=>{idx=(i+n)%n;if(mq.matches)stack();else t.scrollTo({left:idx*t.clientWidth,behavior:"smooth"});dots()};
+  const mode=()=>{if(mq.matches){t.scrollLeft=0;stack()}else{flat();t.scrollLeft=idx*t.clientWidth}dots()};
+  mq.addEventListener("change",mode);mode();
+  t.addEventListener("scroll",()=>{if(!mq.matches){idx=Math.round(t.scrollLeft/t.clientWidth);dots()}},{passive:true});
+  t.addEventListener("pointerdown",e=>{down=true;moved=false;sx=e.clientX;sl=t.scrollLeft;if(!mq.matches&&e.pointerType==="mouse")t.classList.add("drag")});
+  addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;if(!mq.matches&&e.pointerType==="mouse")t.scrollLeft=sl-dx});
+  addEventListener("pointerup",e=>{if(!down)return;down=false;t.classList.remove("drag");const dx=e.clientX-sx;
+    if(mq.matches){if(Math.abs(dx)>50)go(idx+(dx<0?1:-1))}else if(moved)go(Math.round(t.scrollLeft/t.clientWidth))});
+  t.addEventListener("click",e=>{const li=e.target.closest(".ls-s");if(moved){e.preventDefault();return}
+    if(mq.matches&&li&&s.indexOf(li)!==idx){e.preventDefault();go(s.indexOf(li))}},true);
+  t.addEventListener("dragstart",e=>e.preventDefault());
+  d.forEach((x,i)=>x.onclick=()=>go(i));
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const run=()=>{clearInterval(timer);timer=setInterval(()=>{if(!mq.matches)go(idx+1)},8000)};run();ls.onmouseenter=()=>clearInterval(timer);ls.onmouseleave=run}
+});
+
+(function(){
+  const go=()=>{
+    document.body.classList.add("loaded");
+    const pk=document.querySelector(".pack");if(!pk)return;
+    const items=[...pk.querySelectorAll(".item")],bar=pk.querySelector(".meter em"),lbl=pk.querySelector(".meter b"),box=pk.querySelector(".box"),w=[.22,.18,.3,.3];
+    let busy=0;
+    const tick=()=>{
+      const r=pk.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));let kg=0,n=0;
+      items.forEach((it,i)=>{const t=Math.min(1,Math.max(0,(p-i*.2)/.22)),e=1-Math.pow(1-t,3);
+        it.style.transform=`translate(-50%,${e*(box.offsetHeight-170)}px) rotate(${(1-e)*(i%2?14:-14)}deg) scale(${1-e*.25})`;
+        it.style.opacity=t>.92?0:Math.min(1,t*4);if(t>.5){kg+=w[i];n++}});
+      if(bar)bar.style.width=Math.min(100,p*125)+"%";
+      if(lbl)lbl.textContent=n+" / "+items.length+" packed · "+kg.toFixed(1)+" kg";
+    };
+    addEventListener("scroll",()=>{if(!busy){busy=1;requestAnimationFrame(()=>{busy=0;tick()})}},{passive:true});
+    addEventListener("resize",tick);tick();
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();

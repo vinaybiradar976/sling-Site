@@ -479,3 +479,5 @@ body[data-page="shop"] #list{min-height:0!important;align-content:start;margin-t
 .smp{font-style:normal;font-size:10px;font-weight:800;color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:1px 7px;vertical-align:2px}
 @media(max-width:820px){.rvg{grid-template-columns:1fr;gap:26px}}
 
+
+
